@@ -1,0 +1,268 @@
+import { useState, useEffect, useRef } from "react";
+
+const GLOSSARY = [
+  { id: 1, english: "Photosynthesis", kannada: "ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ", pronunciation: "fo-to-SIN-thuh-sis", subject: "Science", example: "Plants use sunlight to make food — ಸಸ್ಯಗಳು ಸೂರ್ಯನ ಬೆಳಕನ್ನು ಬಳಸಿ ಆಹಾರ ತಯಾರಿಸುತ್ತವೆ.", definition: "The process by which green plants convert sunlight into food using CO₂ and water." },
+  { id: 2, english: "Gravity", kannada: "ಗುರುತ್ವಾಕರ್ಷಣೆ", pronunciation: "GRAV-ih-tee", subject: "Science", example: "An apple falls down — ಸೇಬು ಕೆಳಗೆ ಬೀಳುತ್ತದೆ.", definition: "The force that attracts two objects with mass toward each other." },
+  { id: 3, english: "Trigonometry", kannada: "ತ್ರಿಕೋಣಮಿತಿ", pronunciation: "trig-uh-NOM-uh-tree", subject: "Math", example: "Used to find angles in a triangle — ತ್ರಿಕೋಣದ ಕೋನಗಳನ್ನು ಕಂಡುಹಿಡಿಯಲು ಬಳಸಲಾಗುತ್ತದೆ.", definition: "The branch of mathematics dealing with the relationships between sides and angles of triangles." },
+  { id: 4, english: "Osmosis", kannada: "ಅಸ್ಮೋಸಿಸ್", pronunciation: "oz-MOH-sis", subject: "Science", example: "Water moves into plant roots — ನೀರು ಸಸ್ಯದ ಬೇರುಗಳಿಗೆ ಚಲಿಸುತ್ತದೆ.", definition: "Movement of water molecules through a semi-permeable membrane from low to high concentration." },
+  { id: 5, english: "Polynomial", kannada: "ಬಹುಪದ", pronunciation: "pol-ee-NOH-mee-ul", subject: "Math", example: "x² + 3x + 2 is a polynomial — x² + 3x + 2 ಒಂದು ಬಹುಪದ.", definition: "An algebraic expression with multiple terms involving variables and coefficients." },
+  { id: 6, english: "Evaporation", kannada: "ಆವಿಯಾಗುವಿಕೆ", pronunciation: "ih-vap-uh-RAY-shun", subject: "Science", example: "Wet clothes dry in the sun — ಒದ್ದೆ ಬಟ್ಟೆಗಳು ಬಿಸಿಲಿನಲ್ಲಿ ಒಣಗುತ್ತವೆ.", definition: "The process by which liquid water transforms into water vapour." },
+  { id: 7, english: "Depreciation", kannada: "ಸವಕಳಿ", pronunciation: "deh-pree-shee-AY-shun", subject: "Commerce", example: "A car loses value each year — ಕಾರು ಪ್ರತಿ ವರ್ಷ ಮೌಲ್ಯ ಕಳೆದುಕೊಳ್ಳುತ್ತದೆ.", definition: "The reduction in the value of an asset over time due to use or wear." },
+  { id: 8, english: "Refraction", kannada: "ವಕ್ರೀಭವನ", pronunciation: "reh-FRAK-shun", subject: "Science", example: "A pencil looks bent in water — ಪೆನ್ಸಿಲ್ ನೀರಿನಲ್ಲಿ ಬಗ್ಗಿದಂತೆ ಕಾಣುತ್ತದೆ.", definition: "The bending of light when it passes from one medium to another." },
+  { id: 9, english: "Profit & Loss", kannada: "ಲಾಭ ಮತ್ತು ನಷ್ಟ", pronunciation: "PROF-it and LOSS", subject: "Commerce", example: "Selling above cost price = profit — ವೆಚ್ಚ ಬೆಲೆಗಿಂತ ಹೆಚ್ಚಿಗೆ ಮಾರಿದರೆ = ಲಾಭ.", definition: "Profit is earned when selling price exceeds cost price; loss occurs when it falls below." },
+  { id: 10, english: "Quadratic Equation", kannada: "ದ್ವಿಘಾತ ಸಮೀಕರಣ", pronunciation: "kwod-RAT-ik ih-KWAY-zhun", subject: "Math", example: "ax² + bx + c = 0 is a quadratic — ax² + bx + c = 0 ದ್ವಿಘಾತ ಸಮೀಕರಣ.", definition: "A second-degree polynomial equation with one variable." },
+  { id: 11, english: "Metabolism", kannada: "ಚಯಾಪಚಯ", pronunciation: "meh-TAB-uh-liz-um", subject: "Science", example: "Body burns food for energy — ದೇಹ ಆಹಾರವನ್ನು ಶಕ್ತಿಗಾಗಿ ಸುಡುತ್ತದೆ.", definition: "The chemical processes that occur in a living organism to maintain life." },
+  { id: 12, english: "Balance Sheet", kannada: "ಬ್ಯಾಲೆನ್ಸ್ ಶೀಟ್", pronunciation: "BAL-uns SHEET", subject: "Commerce", example: "Shows assets and liabilities — ಆಸ್ತಿ ಮತ್ತು ಹೊಣೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ.", definition: "A financial statement showing a company's assets, liabilities, and equity at a point in time." },
+];
+
+const SUBJECTS = ["All", "Science", "Math", "Commerce"];
+const WORD_OF_DAY = GLOSSARY[Math.floor(Date.now() / 86400000) % GLOSSARY.length];
+
+export default function NallaNudi() {
+  const [screen, setScreen] = useState("home");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [myList, setMyList] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [flashIndex, setFlashIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const searchRef = useRef(null);
+
+  const filtered = GLOSSARY.filter(t => {
+    const matchSubject = filter === "All" || t.subject === filter;
+    const matchSearch = t.english.toLowerCase().includes(search.toLowerCase()) ||
+      t.kannada.includes(search);
+    return matchSubject && matchSearch;
+  });
+
+  const myListItems = GLOSSARY.filter(t => myList.includes(t.id));
+  const toggleMyList = (id) => setMyList(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+
+  const speak = (text) => {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.rate = 0.85;
+    utt.onstart = () => setSpeaking(true);
+    utt.onend = () => setSpeaking(false);
+    window.speechSynthesis.speak(utt);
+  };
+
+  const openTerm = (term) => { setSelected(term); setScreen("detail"); };
+
+  const s = {
+    app: { fontFamily: "'Noto Sans Kannada', 'Noto Sans', sans-serif", minHeight: "100vh", background: "var(--color-background-tertiary)", paddingBottom: 80 },
+    header: { background: "#1D9E75", color: "#fff", padding: "16px 16px 12px", position: "sticky", top: 0, zIndex: 10 },
+    headerRow: { display: "flex", alignItems: "center", justifyContent: "space-between" },
+    appTitle: { fontSize: 20, fontWeight: 700, letterSpacing: 0.5, margin: 0 },
+    appSubtitle: { fontSize: 12, opacity: 0.85, margin: "2px 0 0" },
+    searchWrap: { margin: "10px 0 0", position: "relative" },
+    searchIcon: { position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", fontSize: 16, color: "#888" },
+    searchInput: { width: "100%", boxSizing: "border-box", padding: "8px 10px 8px 34px", borderRadius: 20, border: "none", fontSize: 14, background: "rgba(255,255,255,0.92)", color: "#222", outline: "none" },
+    filters: { display: "flex", gap: 8, padding: "10px 16px", overflowX: "auto", background: "var(--color-background-primary)", borderBottom: "0.5px solid var(--color-border-tertiary)" },
+    filterBtn: (active) => ({ padding: "5px 14px", borderRadius: 20, border: active ? "none" : "0.5px solid var(--color-border-secondary)", background: active ? "#1D9E75" : "var(--color-background-secondary)", color: active ? "#fff" : "var(--color-text-secondary)", fontSize: 13, fontWeight: active ? 600 : 400, cursor: "pointer", whiteSpace: "nowrap" }),
+    card: { background: "var(--color-background-primary)", margin: "8px 12px 0", borderRadius: 12, border: "0.5px solid var(--color-border-tertiary)", padding: "12px 14px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between" },
+    cardLeft: { flex: 1 },
+    cardEn: { fontSize: 16, fontWeight: 600, color: "var(--color-text-primary)", margin: 0 },
+    cardKn: { fontSize: 14, color: "#1D9E75", margin: "2px 0 0" },
+    badge: (subj) => ({ display: "inline-block", fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 20, marginTop: 4, background: subj === "Science" ? "#E1F5EE" : subj === "Math" ? "#E6F1FB" : "#FAEEDA", color: subj === "Science" ? "#0F6E56" : subj === "Math" ? "#185FA5" : "#854F0B" }),
+    heartBtn: (inList) => ({ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: inList ? "#D85A30" : "var(--color-text-tertiary)", padding: 4 }),
+    wotd: { margin: "12px 12px 0", borderRadius: 12, background: "#0F6E56", color: "#fff", padding: "14px 16px" },
+    wotdLabel: { fontSize: 10, fontWeight: 700, letterSpacing: 1, opacity: 0.8, textTransform: "uppercase", margin: "0 0 4px" },
+    wotdWord: { fontSize: 20, fontWeight: 700, margin: "0 0 2px" },
+    wotdKn: { fontSize: 15, opacity: 0.9, margin: 0 },
+    bottomNav: { position: "fixed", bottom: 0, left: 0, right: 0, background: "var(--color-background-primary)", borderTop: "0.5px solid var(--color-border-tertiary)", display: "flex", zIndex: 20 },
+    navBtn: (active) => ({ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "8px 0", cursor: "pointer", border: "none", background: "none", color: active ? "#1D9E75" : "var(--color-text-secondary)", fontSize: 10, gap: 3 }),
+    navIcon: { fontSize: 22 },
+    detailHeader: { background: "#1D9E75", color: "#fff", padding: "14px 16px", display: "flex", alignItems: "center", gap: 10 },
+    backBtn: { background: "none", border: "none", color: "#fff", fontSize: 22, cursor: "pointer", padding: 0 },
+    detailTitle: { fontSize: 18, fontWeight: 700, margin: 0 },
+    detailCard: { margin: "12px 12px 0", background: "var(--color-background-primary)", borderRadius: 12, border: "0.5px solid var(--color-border-tertiary)", padding: "16px" },
+    sectionLabel: { fontSize: 11, fontWeight: 700, color: "var(--color-text-secondary)", textTransform: "uppercase", letterSpacing: 0.8, margin: "0 0 6px" },
+    kannadaText: { fontSize: 22, fontWeight: 700, color: "#1D9E75", margin: "0 0 4px" },
+    pronRow: { display: "flex", alignItems: "center", gap: 8, margin: "8px 0" },
+    pronText: { fontSize: 13, color: "var(--color-text-secondary)", fontStyle: "italic" },
+    speakBtn: { background: "#1D9E75", border: "none", color: "#fff", borderRadius: 20, padding: "5px 14px", cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 6 },
+    defText: { fontSize: 14, color: "var(--color-text-primary)", lineHeight: 1.6, margin: 0 },
+    exBox: { background: "var(--color-background-secondary)", borderLeft: "3px solid #1D9E75", padding: "10px 12px", borderRadius: "0 8px 8px 0", margin: "10px 0 0" },
+    exText: { fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6, margin: 0 },
+    addListBtn: (inList) => ({ width: "100%", marginTop: 10, padding: "10px", borderRadius: 10, border: "none", background: inList ? "#fcebeb" : "#E1F5EE", color: inList ? "#993C1D" : "#0F6E56", fontWeight: 600, fontSize: 14, cursor: "pointer" }),
+    flashCard: { margin: "20px 12px 0", minHeight: 200, borderRadius: 16, background: "#0F6E56", color: "#fff", padding: "30px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", textAlign: "center" },
+    flashFront: { fontSize: 28, fontWeight: 700, margin: "0 0 8px" },
+    flashHint: { fontSize: 13, opacity: 0.8 },
+    flashBack: { fontSize: 22, fontWeight: 700, color: "#9FE1CB", margin: "0 0 8px" },
+    flashDef: { fontSize: 13, opacity: 0.9, lineHeight: 1.5 },
+    flashNav: { display: "flex", justifyContent: "center", gap: 16, margin: "14px 0 0" },
+    flashNavBtn: { background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-secondary)", borderRadius: 8, padding: "8px 20px", cursor: "pointer", fontSize: 14, color: "var(--color-text-primary)" },
+    emptyState: { textAlign: "center", padding: "40px 20px", color: "var(--color-text-secondary)" },
+  };
+
+  const renderHome = () => (
+    <div>
+      <div style={s.header}>
+        <div style={s.headerRow}>
+          <div>
+            <p style={s.appTitle}>📖 Nalla-Nudi</p>
+            <p style={s.appSubtitle}>ನಲ್ಲ-ನುಡಿ · Technical Terms in Kannada</p>
+          </div>
+          <span style={{ fontSize: 13, opacity: 0.85 }}>{GLOSSARY.length} terms</span>
+        </div>
+        <div style={s.searchWrap}>
+          <span style={s.searchIcon}>🔍</span>
+          <input ref={searchRef} style={s.searchInput} placeholder="Search English or ಕನ್ನಡ..." value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+      </div>
+      <div style={s.filters}>
+        {SUBJECTS.map(s2 => <button key={s2} style={s.filterBtn(filter === s2)} onClick={() => setFilter(s2)}>{s2}</button>)}
+      </div>
+      {!search && filter === "All" && (
+        <div style={s.wotd} onClick={() => openTerm(WORD_OF_DAY)}>
+          <p style={s.wotdLabel}>✨ Word of the Day</p>
+          <p style={s.wotdWord}>{WORD_OF_DAY.english}</p>
+          <p style={s.wotdKn}>{WORD_OF_DAY.kannada} · Tap to learn</p>
+        </div>
+      )}
+      {filtered.length === 0 ? (
+        <div style={s.emptyState}><p style={{ fontSize: 32 }}>🔍</p><p>No results found</p></div>
+      ) : filtered.map(term => (
+        <div key={term.id} style={s.card} onClick={() => openTerm(term)}>
+          <div style={s.cardLeft}>
+            <p style={s.cardEn}>{term.english}</p>
+            <p style={s.cardKn}>{term.kannada}</p>
+            <span style={s.badge(term.subject)}>{term.subject}</span>
+          </div>
+          <button style={s.heartBtn(myList.includes(term.id))} onClick={e => { e.stopPropagation(); toggleMyList(term.id); }}>{myList.includes(term.id) ? "❤️" : "🤍"}</button>
+        </div>
+      ))}
+    </div>
+  );
+
+  const renderDetail = () => {
+    if (!selected) return null;
+    const inList = myList.includes(selected.id);
+    return (
+      <div>
+        <div style={s.detailHeader}>
+          <button style={s.backBtn} onClick={() => setScreen("home")}>←</button>
+          <p style={s.detailTitle}>{selected.english}</p>
+        </div>
+        <div style={s.detailCard}>
+          <p style={s.sectionLabel}>Kannada Translation</p>
+          <p style={s.kannadaText}>{selected.kannada}</p>
+          <span style={s.badge(selected.subject)}>{selected.subject}</span>
+          <div style={s.pronRow}>
+            <p style={s.pronText}>/{selected.pronunciation}/</p>
+            <button style={s.speakBtn} onClick={() => speak(selected.english)}>
+              {speaking ? "🔊 Playing..." : "▶ Hear it"}
+            </button>
+          </div>
+        </div>
+        <div style={{ ...s.detailCard, marginTop: 8 }}>
+          <p style={s.sectionLabel}>Definition</p>
+          <p style={s.defText}>{selected.definition}</p>
+          <div style={s.exBox}><p style={s.exText}>💡 {selected.example}</p></div>
+        </div>
+        <div style={{ margin: "8px 12px 0" }}>
+          <button style={s.addListBtn(inList)} onClick={() => toggleMyList(selected.id)}>
+            {inList ? "✓ Saved to My List · Tap to remove" : "+ Save to My List"}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderMyList = () => (
+    <div>
+      <div style={{ ...s.header, paddingBottom: 16 }}>
+        <p style={s.appTitle}>My List</p>
+        <p style={s.appSubtitle}>{myListItems.length} saved words</p>
+      </div>
+      {myListItems.length === 0 ? (
+        <div style={s.emptyState}>
+          <p style={{ fontSize: 40 }}>📚</p>
+          <p style={{ fontWeight: 600 }}>No saved words yet</p>
+          <p style={{ fontSize: 13 }}>Tap 🤍 on any word to save it here</p>
+        </div>
+      ) : (
+        <>
+          <div style={{ padding: "10px 12px 4px" }}>
+            <button style={{ ...s.speakBtn, width: "100%", justifyContent: "center", padding: 10, borderRadius: 10 }} onClick={() => { setFlashIndex(0); setFlipped(false); setScreen("flashcard"); }}>
+              🃏 Start Flashcard Revision
+            </button>
+          </div>
+          {myListItems.map(term => (
+            <div key={term.id} style={s.card} onClick={() => openTerm(term)}>
+              <div style={s.cardLeft}>
+                <p style={s.cardEn}>{term.english}</p>
+                <p style={s.cardKn}>{term.kannada}</p>
+                <span style={s.badge(term.subject)}>{term.subject}</span>
+              </div>
+              <button style={s.heartBtn(true)} onClick={e => { e.stopPropagation(); toggleMyList(term.id); }}>❤️</button>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+
+  const renderFlashcard = () => {
+    const items = myListItems;
+    if (items.length === 0) { setScreen("mylist"); return null; }
+    const term = items[flashIndex];
+    return (
+      <div>
+        <div style={{ ...s.detailHeader }}>
+          <button style={s.backBtn} onClick={() => setScreen("mylist")}>←</button>
+          <p style={s.detailTitle}>Flashcards · {flashIndex + 1}/{items.length}</p>
+        </div>
+        <div style={{ padding: "0 12px" }}>
+          <div style={{ ...s.flashCard }} onClick={() => setFlipped(f => !f)}>
+            {!flipped ? (
+              <>
+                <p style={s.flashFront}>{term.english}</p>
+                <p style={s.flashHint}>Tap to reveal Kannada translation</p>
+              </>
+            ) : (
+              <>
+                <p style={s.flashBack}>{term.kannada}</p>
+                <p style={s.flashDef}>{term.definition}</p>
+              </>
+            )}
+          </div>
+          <div style={s.flashNav}>
+            <button style={s.flashNavBtn} onClick={() => { setFlashIndex(i => (i - 1 + items.length) % items.length); setFlipped(false); }}>← Prev</button>
+            <button style={s.flashNavBtn} onClick={() => speak(term.english)}>🔊</button>
+            <button style={s.flashNavBtn} onClick={() => { setFlashIndex(i => (i + 1) % items.length); setFlipped(false); }}>Next →</button>
+          </div>
+          <p style={{ textAlign: "center", fontSize: 12, color: "var(--color-text-secondary)", marginTop: 10 }}>
+            Swipe or use arrows · Tap card to flip
+          </p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div style={s.app}>
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet" />
+      {screen === "home" && renderHome()}
+      {screen === "detail" && renderDetail()}
+      {screen === "mylist" && renderMyList()}
+      {screen === "flashcard" && renderFlashcard()}
+      {screen !== "detail" && screen !== "flashcard" && (
+        <div style={s.bottomNav}>
+          {[
+            { id: "home", icon: "🏠", label: "Search" },
+            { id: "mylist", icon: "📚", label: "My List" },
+          ].map(tab => (
+            <button key={tab.id} style={s.navBtn(screen === tab.id)} onClick={() => setScreen(tab.id)}>
+              <span style={s.navIcon}>{tab.icon}</span>
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
